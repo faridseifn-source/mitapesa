@@ -10,7 +10,7 @@ const { getSetting } = require("../../lib/settings");
 const { csvRow, sendCsv } = require("../../lib/csv");
 const { convertToTZS } = require("../../lib/currencyConversion");
 const referrals = require("../../lib/referrals");
-const { assertProjectForTransaction, checkCategoryForProject } = require("../../lib/projects");
+const { assertProjectForTransaction, checkCategoryForProject, wantsProjects } = require("../../lib/projects");
 
 const router = Router();
 router.use(requireAuth);
@@ -41,6 +41,8 @@ router.get(
     const where = {
       walletId: walletId ? walletId : { in: walletIds },
       ...(categoryId ? { categoryId } : {}),
+      // Older builds don't know about projects: keep project spending out of their everyday lists and totals.
+      ...(wantsProjects(req) ? {} : { projectId: null }),
       ...(from || to
         ? { date: { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lte: new Date(to) } : {}) } }
         : {}),
