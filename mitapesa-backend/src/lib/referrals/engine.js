@@ -55,6 +55,9 @@ async function recordDevice(userId, deviceId, ip) {
   const deviceHash = hashValue(deviceId);
   if (!deviceHash) return;
   try {
+    // Look first: this runs on every app open, and a duplicate insert makes Prisma log a (harmless) error each time.
+    const known = await prisma.referralDevice.findFirst({ where: { userId, deviceHash } });
+    if (known) return;
     await prisma.referralDevice.create({ data: { userId, deviceHash, ipHash: hashValue(ip) } });
   } catch (err) {
     if (!isUniqueViolation(err)) console.error("recordDevice failed:", err.message); // eslint-disable-line no-console
