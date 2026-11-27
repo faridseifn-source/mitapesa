@@ -186,3 +186,14 @@ describe("project templates and categories", () => {
     assert.equal(c.name, "Gifts (project)");
   });
 });
+
+describe("old-client filtering", () => {
+  const { wantsProjects } = require("../src/lib/projects");
+  test("only builds that ask for projects (?projects=1) get project categories and spending", () => {
+    assert.equal(wantsProjects({ query: {} }), false);
+    assert.equal(wantsProjects({ query: { projects: "0" } }), false);
+    assert.equal(wantsProjects({}), false);
+    assert.equal(wantsProjects({ query: { projects: "1" } }), true);
+    assert.equal(wantsProjects({ query: { projects: "true" } }), true);
+  });
+});
