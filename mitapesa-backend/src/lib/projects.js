@@ -163,4 +163,11 @@ function summarizeProject(project, rows, now = new Date()) {
   return { spent, funded, count: rows.length, budget, remaining, pctUsed, byCategory, weekly, biggest, avgWeeklySpend, weeksToBudget, daysLeft, health };
 }
 
-module.exports = { resolveProjectCategoryIds, PROJECT_CATEGORIES, ensureProjectCategories, checkCategoryForProject, _resetEnsureFlag, STATUSES, loadProjectForUser, assertProjectForTransaction, summarizeProject, weekStartKey, isWalletMember };
+// Builds that know about projects ask for them explicitly (?projects=1). Older builds (e.g. the live iOS build 12) don't, so they
+// never see project-only categories or project spending mixed into everyday lists.
+function wantsProjects(req) {
+  const v = req && req.query ? req.query.projects : undefined;
+  return v === "1" || v === "true";
+}
+
+module.exports = { wantsProjects, resolveProjectCategoryIds, PROJECT_CATEGORIES, ensureProjectCategories, checkCategoryForProject, _resetEnsureFlag, STATUSES, loadProjectForUser, assertProjectForTransaction, summarizeProject, weekStartKey, isWalletMember };
