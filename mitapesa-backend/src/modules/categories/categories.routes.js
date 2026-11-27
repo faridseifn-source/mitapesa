@@ -4,7 +4,7 @@ const prisma = require("../../lib/prisma");
 const { requireAuth } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/errorHandler");
 const { badRequest, notFound, forbidden } = require("../../lib/errors");
-const { ensureProjectCategories } = require("../../lib/projects");
+const { ensureProjectCategories, wantsProjects } = require("../../lib/projects");
 
 const router = Router();
 router.use(requireAuth);
@@ -17,12 +17,13 @@ async function nextColor(userId) {
 }
 
 // GET /categories — global defaults + this user's own categories, with subcategories.
+// Project-only categories are returned only to builds that ask for them (?projects=1) — older builds would list them as everyday ones.
 router.get(
   "/",
   asyncHandler(async (req, res) => {
     await ensureProjectCategories().catch((err) => console.error("Project categories setup failed", err)); // eslint-disable-line no-console
     const categories = await prisma.category.findMany({
-      where: { OR: [{ userId: null }, { userId: req.userId }] },
+      where: { OR: [{ userId: null }, { userId: req.userId }], ...(wantsProjects(req) ? {} : { scope: { not: "project" } }) },
       include: { subcategories: true },
       orderBy: { name: "asc" },
     });
