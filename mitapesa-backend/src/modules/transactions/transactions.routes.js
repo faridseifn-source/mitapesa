@@ -145,7 +145,7 @@ router.post(
 router.post(
   "/bulk",
   asyncHandler(async (req, res) => {
-    const items = z.array(txInput).min(1).parse(req.body.transactions);
+    const items = z.array(txInput).min(1).max(500).parse(req.body.transactions);
     const walletIds = [...new Set(items.map((i) => i.walletId))];
     for (const walletId of walletIds) await assertWalletMember(req.userId, walletId);
     for (const i of items) { await assertProjectForTransaction(req.userId, i.projectId, i.walletId); await checkCategoryForProject(i.categoryId, i.projectId, { strict: true }); }
